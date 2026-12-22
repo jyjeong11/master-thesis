@@ -79,10 +79,6 @@ tr.avg td { font-weight: 600; background: #fbfbfc; }
 .caption { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.2rem; }
 .good { font-weight: 650; }
 
-.keyresults { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 1rem 0 1.4rem; }
-.keyresults div { border: 1px solid var(--border); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--bg-soft); }
-.keyresults strong { display: block; font-size: 1.15rem; }
-.keyresults span { color: var(--muted); font-size: 0.9rem; }
 
 ol.refs li { font-size: 0.92rem; }
 code { background: var(--bg-soft); padding: 0.05rem 0.3rem; border-radius: 3px; font-size: 0.9em; }

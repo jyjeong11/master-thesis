@@ -60,15 +60,6 @@
     <li>A CTI-driven mechanism that activates technique-specific system call filters on running
       neighboring containers, without restarting any pod.</li>
   </ul>
-
-  <h2>Key Results</h2>
-  <div class="keyresults">
-    <div><strong>5 / 7 blocked</strong><span>cross-container attack chains blocked; the remaining 2 raised alerts</span></div>
-    <div><strong>0% false positives</strong><span>on benign Sock Shop and Online Boutique traffic</span></div>
-    <div><strong>&lt; 1 &mu;s</strong><span>per-system-call enforcement latency, including pointer-argument checks</span></div>
-    <div><strong>&le; 3.1%</strong><span>Nginx throughput loss, vs. 12&ndash;13% for ptrace / seccomp notification</span></div>
-  </div>
-
 </main>
 
 <footer class="site">
