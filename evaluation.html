@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation &middot; Proactive System Call Filtering</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="title" href="index.html">Proactive System Call Filtering against Cross-Container Attacks</a>
+    <nav class="site">
+      <a href="index.html">Overview</a>
+      <a href="motivation.html">Motivation</a>
+      <a href="method.html">Method</a>
+      <a class="active" href="evaluation.html">Evaluation</a>
+      <a href="resources.html">Resources</a>
+      <a href="references.html">References</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Evaluation</h1>
+  <p>
+    Experiments run on a three-node Kubernetes cluster, using Atomic Red Team to execute ATT&amp;CK
+    techniques and the microservice demos Online Boutique and Sock Shop as benign workloads. The evaluation
+    answers three questions:
+  </p>
+  <ul>
+    <li><strong>RQ1</strong> &mdash; Are the derived filters precise and generalizable?</li>
+    <li><strong>RQ2</strong> &mdash; Does reactive activation block real cross-container attacks?</li>
+    <li><strong>RQ3</strong> &mdash; What is the runtime overhead?</li>
+  </ul>
+
+  <h2>RQ1: Filter Quality</h2>
+  <p>
+    On the benign records of two public datasets (CB-DS and LID-DS), the average false-positive rate drops
+    from 50.66% / 87.14% when blocking every system call seen in an attack to 0.978% / 0.592% with the
+    proposed filters, without labeled data or hand-written rules.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <tr><th class="l">Method (LID-DS 2021, 7 CVEs)</th><th>Detection (TP)</th><th>False positives (FP)</th></tr>
+      <tr><td class="l">Phoenix</td><td>100%</td><td>25.7%</td></tr>
+      <tr><td class="l">NIMOS</td><td>100%</td><td>100%</td></tr>
+      <tr><td class="l">Madani et al.</td><td>100%</td><td>96.64%</td></tr>
+      <tr><td class="l">Attack-unique system calls</td><td>100%</td><td>100%</td></tr>
+      <tr><td class="l"><strong>Proposed</strong></td><td class="good">100%</td><td class="good">1.56%</td></tr>
+    </table>
+  </div>
+  <p class="caption">External validation on LID-DS 2021 (averages over the CVEs each method can handle).</p>
+
+  <h2>RQ2: Cross-Container Attack Defense</h2>
+  <p>Seven attack chains are run live against Online Boutique and Sock Shop.</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th class="l">Scenario</th><th class="l">ATT&amp;CK technique sequence</th><th>Default seccomp</th><th>Confine</th><th>Phoenix</th><th>Proposed</th></tr>
+      <tr><td>A</td><td class="l">Host escape</td><td class="l">T1609 &rarr; T1611 &rarr; T1059</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">BLOCK</td></tr>
+      <tr><td>B</td><td class="l">Network pivot</td><td class="l">T1609 &rarr; T1046 &rarr; T1105 &rarr; T1059</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">BLOCK</td></tr>
+      <tr><td>C</td><td class="l">Cryptomining</td><td class="l">T1609 &rarr; T1105 &rarr; T1496</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">ALERT</td></tr>
+      <tr><td>D</td><td class="l">CronJob persistence</td><td class="l">T1609 &rarr; T1053.007 &rarr; T1485</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">BLOCK</td></tr>
+      <tr><td>E</td><td class="l">Ransomware</td><td class="l">T1609 &rarr; T1083 &rarr; T1486</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">BLOCK</td></tr>
+      <tr><td>F</td><td class="l">SA token theft</td><td class="l">T1609 &rarr; T1552.007 &rarr; T1041 &rarr; T1059</td><td>MISS</td><td>BLOCK</td><td>MISS</td><td class="good">BLOCK</td></tr>
+      <tr><td>G</td><td class="l">docker.sock abuse</td><td class="l">T1609 &rarr; T1613 &rarr; T1610 &rarr; T1059</td><td>MISS</td><td>MISS</td><td>MISS</td><td class="good">ALERT</td></tr>
+    </table>
+  </div>
+  <p class="caption">Defense results. BLOCK: attack stopped; ALERT: detected but not blocked; MISS: attack reached its goal.</p>
+  <p>
+    Per-container defenses miss almost every chain because the damaging step runs in a neighbor. A seccomp
+    policy built from only the filters' system call names would block all chains, but also blocks up to
+    15% of benign traffic; the proposed filters cause 0% false positives.
+  </p>
+
+  <h2>RQ3: Overhead</h2>
+  <p>
+    The proposed framework checks arguments, including pointer
+    arguments, inside the kernel in under 1 &mu;s per system call, more than 30&times; faster than ptrace
+    or seccomp notification. Nginx throughput stays within 3.1% of the unfiltered baseline, versus 12&ndash;13%
+    loss for those alternatives.
+  </p>
+  <figure class="narrow">
+    <img src="assets/img/per-syscall_latency.png" alt="Bar chart of per-system-call latency for each enforcement mechanism">
+    <figcaption>Per-system-call latency (&mu;s) by enforcement mechanism.</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="assets/img/app_overhead.png" alt="Line chart of Nginx throughput for each enforcement mechanism across concurrency levels">
+    <figcaption>Nginx throughput by enforcement mechanism and number of concurrent connections.</figcaption>
+  </figure>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>The first technique must be detected by an external monitor.</li>
+    <li>Filters keyed on exact argument values can be evaded if the attacker changes those values.</li>
+    <li>Attacks that leave no system call trace (e.g. Heartbleed) are out of scope.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>
+    Using technique-level knowledge to activate filters on neighboring containers in advance is an
+    effective and practical way to defend Kubernetes clusters against attacks that span multiple
+    containers.
+  </p>
+
+  <div class="pager">
+    <a href="method.html">&larr; Method</a>
+    <a href="resources.html">Resources &rarr;</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    &copy; 2027 Jaeyoung Jeong &middot; Pusan National University.
+    This work is under review elsewhere; code and data will be released after the review process.
+  </div>
+</footer>
+</body>
+</html>

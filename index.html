@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proactive System Call Filtering for Defending against Cross-Container Attacks</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="title" href="index.html">Proactive System Call Filtering against Cross-Container Attacks</a>
+    <nav class="site">
+      <a class="active" href="index.html">Overview</a>
+      <a href="motivation.html">Motivation</a>
+      <a href="method.html">Method</a>
+      <a href="evaluation.html">Evaluation</a>
+      <a href="resources.html">Resources</a>
+      <a href="references.html">References</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Proactive System Call Filtering for Defending against Cross-Container Attacks</h1>
+  <p class="subtitle">컨테이너 간 횡적 공격 차단을 위한 예측 기반 시스템 콜 필터링 기법</p>
+  <p class="meta">
+    Jaeyoung Jeong &middot; Master's Thesis, February 2027<br>
+    Department of Information Convergence Engineering, The Graduate School, Pusan National University<br>
+    Advisor: Prof. Yoon-Ho Choi
+  </p>
+
+  <p class="notice">
+    Note: The work in this thesis is currently under review at another venue. Implementation details,
+    source code, testing data and the demo video are therefore not released at this time; this page only
+    summarizes the content of the thesis itself.
+  </p>
+
+  <h2>Abstract</h2>
+  <p>
+    In Kubernetes, attackers often gain a foothold in one container and cause the actual damage in a
+    neighboring container. Existing system call filters are derived and enforced per container, so a
+    detection in the compromised container cannot protect the neighbor. This thesis proposes a framework
+    that derives a system call filter for each MITRE ATT&amp;CK technique offline, and at runtime, when a
+    technique is detected, predicts the follow-up techniques from cyber threat intelligence (CTI) and
+    activates their filters on neighboring containers without restarting them. On a Kubernetes cluster,
+    it blocks attacks that per-container defenses miss, with about 4&times; less throughput loss than
+    existing argument-inspecting mechanisms.
+  </p>
+
+  <figure>
+    <img src="assets/img/architecture.png" alt="Overall architecture: offline filter catalog generation and rule table construction, and runtime defense with Orchestrator and FilterEnforcer">
+    <figcaption>Overall architecture of the proposed framework.</figcaption>
+  </figure>
+
+  <h2>Contributions</h2>
+  <ul>
+    <li>An offline pipeline that derives a system call filter for each ATT&amp;CK technique without
+      pre-labeled datasets or hand-written rules (<em>causal differential analysis</em>).</li>
+    <li>A CTI-driven mechanism that activates technique-specific system call filters on running
+      neighboring containers, without restarting any pod.</li>
+  </ul>
+
+  <h2>Key Results</h2>
+  <div class="keyresults">
+    <div><strong>5 / 7 blocked</strong><span>cross-container attack chains blocked; the remaining 2 raised alerts</span></div>
+    <div><strong>0% false positives</strong><span>on benign Sock Shop and Online Boutique traffic</span></div>
+    <div><strong>&lt; 1 &mu;s</strong><span>per-system-call enforcement latency, including pointer-argument checks</span></div>
+    <div><strong>&le; 3.1%</strong><span>Nginx throughput loss, vs. 12&ndash;13% for ptrace / seccomp notification</span></div>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    &copy; 2027 Jaeyoung Jeong &middot; Pusan National University.
+    This work is under review elsewhere; code and data will be released after the review process.
+  </div>
+</footer>
+</body>
+</html>

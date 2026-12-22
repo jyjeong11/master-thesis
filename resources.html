@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources &middot; Proactive System Call Filtering</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="title" href="index.html">Proactive System Call Filtering against Cross-Container Attacks</a>
+    <nav class="site">
+      <a href="index.html">Overview</a>
+      <a href="motivation.html">Motivation</a>
+      <a href="method.html">Method</a>
+      <a href="evaluation.html">Evaluation</a>
+      <a class="active" href="resources.html">Resources</a>
+      <a href="references.html">References</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Resources</h1>
+
+  <p class="notice">
+    The work in this thesis is currently under review at another venue. To comply with the review process,
+    the thesis file, source code, demo video and testing data are not released at this time. They will be
+    made available on this page once the review process is complete.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th class="l">Item</th><th class="l">Description</th><th>Status</th></tr>
+      <tr><td class="l">Thesis</td><td class="l">Full text of the master's thesis (Korean, with English abstract)</td><td>To be released</td></tr>
+      <tr><td class="l">Source code</td><td class="l">Filter catalog generation pipeline, Orchestrator and FilterEnforcer</td><td>To be released</td></tr>
+      <tr><td class="l">Demo video</td><td class="l">Reactive filter activation against a cross-container attack chain</td><td>To be released</td></tr>
+      <tr><td class="l">Testing data</td><td class="l">Collected attack/baseline system call traces and attack chain scripts</td><td>To be released</td></tr>
+    </table>
+  </div>
+
+  <h2>Public Resources Used in This Work</h2>
+  <ul>
+    <li><a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a> and the
+      <a href="https://attack.mitre.org/matrices/enterprise/containers/">ATT&amp;CK Containers matrix</a> &mdash; technique definitions</li>
+    <li><a href="https://github.com/redcanaryco/atomic-red-team">Atomic Red Team</a> &mdash; reproducible execution of ATT&amp;CK techniques</li>
+    <li><a href="https://center-for-threat-informed-defense.github.io/attack-flow/">Attack Flow</a> &mdash; technique transitions from real campaigns</li>
+    <li><a href="https://github.com/googlecloudplatform/microservices-demo">Online Boutique</a> and
+      <a href="https://github.com/microservices-demo/microservices-demo">Sock Shop</a> &mdash; benign microservice workloads</li>
+    <li><a href="https://github.com/LID-DS/LID-DS">LID-DS</a> (Leipzig Intrusion Detection Dataset) and the Container Breakout Dataset (CB-DS) &mdash; public system call datasets for RQ1</li>
+    <li><a href="https://ebpf.io/what-is-ebpf/">eBPF</a>,
+      <a href="https://docs.docker.com/engine/security/seccomp/">Docker seccomp profiles</a>,
+      <a href="https://falco.org/about/">Falco</a> and
+      <a href="https://tetragon.io/docs/overview/">Tetragon</a> &mdash; related runtime security technologies</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>
+    Jaeyoung Jeong &middot; Department of Information Convergence Engineering, Pusan National University
+  </p>
+
+  <div class="pager">
+    <a href="evaluation.html">&larr; Evaluation</a>
+    <a href="references.html">References &rarr;</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    &copy; 2027 Jaeyoung Jeong &middot; Pusan National University.
+    This work is under review elsewhere; code and data will be released after the review process.
+  </div>
+</footer>
+</body>
+</html>

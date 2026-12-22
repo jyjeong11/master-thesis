@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motivation &middot; Proactive System Call Filtering</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="title" href="index.html">Proactive System Call Filtering against Cross-Container Attacks</a>
+    <nav class="site">
+      <a href="index.html">Overview</a>
+      <a class="active" href="motivation.html">Motivation</a>
+      <a href="method.html">Method</a>
+      <a href="evaluation.html">Evaluation</a>
+      <a href="resources.html">Resources</a>
+      <a href="references.html">References</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Motivation</h1>
+
+  <h2>Cross-Container Attacks</h2>
+  <p>
+    Real campaigns such as TeamTNT and Siloscape proceed in stages: reconnaissance in a compromised
+    container, lateral movement (e.g. escaping to the host or stealing service-account credentials), and
+    the damaging stage in a <em>different</em> container. Containers are isolated in principle, but shared
+    volumes, the container runtime socket and mounted credentials open paths between them.
+  </p>
+  <p>
+    Each attack step can be named by a MITRE ATT&amp;CK technique, regardless of where it runs, and CTI
+    reports show that certain techniques are repeatedly followed by the same successors. eBPF lets new
+    system call filters be enabled on a running container without a restart. This work combines the two.
+  </p>
+
+  <h2>Why Per-Container Filters Fail</h2>
+  <figure>
+    <img src="assets/img/motivation.png" alt="Example of a cross-container attack from container A to container B, contrasting existing approaches with the proposed idea">
+    <figcaption>Figure 1. Limitations of existing approaches and the idea of this work.</figcaption>
+  </figure>
+  <p>
+    The attacker prepares in container A and causes damage in container B. The intent is visible only in A,
+    while B sees actions that look like its normal operation. Set-based filters must allow the system calls
+    B needs, and sequence-based filters lose track at the container boundary. To stop the damage, B's
+    defense must be strengthened in advance, based on the signal observed in A.
+  </p>
+
+  <h2>Related Work</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th class="l">Work</th><th>Policy</th><th>Automatic derivation</th><th>Argument-level filtering</th><th>No-restart enforcement</th><th>Neighbor protection</th></tr>
+      <tr><td class="l">Confine, Chestnut</td><td>Allow-list</td><td>&#9675;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td class="l">Hela</td><td>Allow-list</td><td>&#9675;</td><td>&#9675;</td><td>&#9651;</td><td>&ndash;</td></tr>
+      <tr><td class="l">NIMOS</td><td>Deny-list</td><td>&#9675;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td class="l">Phoenix</td><td>Deny-list</td><td>&#9675;</td><td>&#9675;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td class="l">DeSFAM</td><td>Allow/Deny-list</td><td>&#9675;</td><td>&ndash;</td><td>&#9675;</td><td>&ndash;</td></tr>
+      <tr><td class="l"><strong>This work</strong></td><td>Deny-list</td><td>&#9675;</td><td>&#9675;</td><td>&#9675;</td><td>&#9675;</td></tr>
+    </table>
+  </div>
+  <p class="caption">Table 1. Comparison with system-call-level container protection. &#9675; supported, &#9651; partially supported, &ndash; not supported.</p>
+
+  <div class="pager">
+    <a href="index.html">&larr; Overview</a>
+    <a href="method.html">Method &rarr;</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    &copy; 2027 Jaeyoung Jeong &middot; Pusan National University.
+    This work is under review elsewhere; code and data will be released after the review process.
+  </div>
+</footer>
+</body>
+</html>

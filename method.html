@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method &middot; Proactive System Call Filtering</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="title" href="index.html">Proactive System Call Filtering against Cross-Container Attacks</a>
+    <nav class="site">
+      <a href="index.html">Overview</a>
+      <a href="motivation.html">Motivation</a>
+      <a class="active" href="method.html">Method</a>
+      <a href="evaluation.html">Evaluation</a>
+      <a href="resources.html">Resources</a>
+      <a href="references.html">References</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Proposed Method</h1>
+  <p>
+    The framework works in two phases: it builds a catalog of per-technique filters offline, and activates
+    the matching filters on neighboring containers when a technique is detected at runtime.
+  </p>
+  <figure>
+    <img src="assets/img/architecture.png" alt="Overall architecture of the proposed framework">
+    <figcaption>Figure 2. Overall architecture of the proposed framework.</figcaption>
+  </figure>
+
+  <h2>Threat Model</h2>
+  <ul>
+    <li>The attacker controls one container and can reach neighboring containers; the kernel, control plane
+      and the framework itself are trusted.</li>
+    <li>An external runtime monitor detects the first ATT&amp;CK technique and sends it as a trigger.</li>
+  </ul>
+
+  <h2>Filter Catalog Generation (Offline)</h2>
+  <figure>
+    <img src="assets/img/filter_generation.png" alt="Flow of filter catalog generation">
+    <figcaption>Figure 3. Overall flow of filter catalog generation.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Data collection</strong> &mdash; run each technique repeatedly and collect its system calls,
+      along with baseline system calls from the same command run with benign arguments.</li>
+    <li><strong>Technique behavior profiling</strong> &mdash; compare the two (<em>causal differential
+      analysis</em>) to separate signals that appear only in the attack.</li>
+    <li><strong>Filter derivation</strong> &mdash; turn those signals into block or detect-only rules,
+      without labeled data or hand-written rules.</li>
+  </ol>
+
+  <h2>Reactive Defense (Runtime)</h2>
+  <figure>
+    <img src="assets/img/reactive_defense.png" alt="Flow of reactive defense from trigger to filter activation on neighbor containers">
+    <figcaption>Figure 4. Overall flow of reactive defense.</figcaption>
+  </figure>
+  <p>
+    All filters are loaded at startup but stay inactive. When a technique is detected, the
+    <strong>Orchestrator</strong> looks up a rule table built from technique transitions in CTI reports,
+    and identifies the neighbors the attacker can reach from the deployment configuration. The
+    <strong>FilterEnforcer</strong> on each node then activates the follow-up techniques' filters on those
+    containers, without recompiling or restarting anything. Since filters block only attack-specific
+    conditions, a false trigger is unlikely to disturb normal operation.
+  </p>
+  <p class="notice">
+    Detailed design and implementation are omitted here because the work is under review at another venue.
+  </p>
+
+  <div class="pager">
+    <a href="motivation.html">&larr; Motivation</a>
+    <a href="evaluation.html">Evaluation &rarr;</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    &copy; 2027 Jaeyoung Jeong &middot; Pusan National University.
+    This work is under review elsewhere; code and data will be released after the review process.
+  </div>
+</footer>
+</body>
+</html>
